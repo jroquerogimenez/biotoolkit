@@ -1,0 +1,13 @@
+.vscode/
+.mypy_cache/
+.pytest_cache/
+.venv/
+**/.ipynb_checkpoints/
+**/__pycache__/
+**/.DS_Store
+*.swp
+*.db
+*.log
+env.sh
+Projects/
+MainPipelineExecution/

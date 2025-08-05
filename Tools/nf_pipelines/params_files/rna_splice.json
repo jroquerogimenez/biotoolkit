@@ -1,0 +1,19 @@
+{
+    "input": "/home/ubuntu/Genomics/Projects/mouse_splash/mouse_TSC_splash_v3_analysis/rna_splice.json",
+    "outdir": "./results",
+    "fasta": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/GCF_000001635.27_GRCm39_genomic.fna",
+    "gtf": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/mm39_genomic.gtf",
+    "gff": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/genomic.gff",
+    "transcript_fasta": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/rna.fna",
+    "star_index": "/home/ubuntu/mnt/jaimemain/Reference/mm39/STAR_index_files/",
+    "aligner": "star",
+    "pseudo_aligner": "",
+    "save_unaligned": true,
+    "save_align_intermeds": true,
+    "rmats": false,
+    "dexseq_exon": false,
+    "edger_exon": false,
+    "dexseq_dtu": false,
+    "sashimi_plot": false,
+    "suppa": false
+}

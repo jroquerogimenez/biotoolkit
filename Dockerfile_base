@@ -1,0 +1,114 @@
+FROM ubuntu:18.04
+
+# Build base
+# docker builder build . -f Dockerfile_base --tag=youshift_base:v1
+
+LABEL authors="Adolfo Roquero" \
+    description="Docker image containing all software requirements for Autoguardias"
+
+# Install basic OS tools on top of ubuntu to facilitate next steps
+RUN apt-get update
+RUN apt-get install -y --no-install-recommends \
+    apt-utils \
+    build-essential \ 
+    ca-certificates \
+    cmake \
+    curl \
+    ed \
+    glpk-utils \
+    git \
+    gnupg1 \
+    gnupg2 \
+    gzip \
+    libglpk-dev \
+    liblapack-dev \
+    libblas-dev \
+    libatlas-base-dev \
+    gfortran \
+    libumfpack5 \
+    libbz2-dev \
+    libcurl4-openssl-dev \
+    libffi-dev \
+    liblz4-dev \
+    liblzma-dev \
+    libncurses5-dev \
+    libssl-dev \
+    libz-dev \
+    libglpk40 \
+    locales \
+    pkg-config \
+    procps \
+    ssh \
+    unzip \
+    vim \
+    wget \
+    # Required for CVXOPT https://cvxopt.org/install/#ubuntu-debian
+    libsuitesparse-dev \
+    # Required packages for CVXOPT optional extensions
+    libdsdp-dev \
+    libfftw3-dev \
+    libglpk-dev \
+    libgsl-dev \
+    telnet \
+    # Required for running sever
+    nginx \
+    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
+
+
+## Configure default locale, see https://github.com/rocker-org/rocker/issues/19
+RUN echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen \
+    && locale-gen en_US.utf8 \
+    && /usr/sbin/update-locale LANG=en_US.UTF-8
+ENV LC_ALL en_US.UTF-8
+ENV LANG en_US.UTF-8
+ENV DEBIAN_FRONTEND noninteractive
+
+ENV PYTHON_VERSION 3.10.8
+ENV POETRY_VERSION 1.4.2
+
+ENV HOME="/root"
+
+# Install pyenv
+WORKDIR $HOME
+RUN git clone https://github.com/pyenv/pyenv.git ${HOME}/.pyenv
+ENV PYENV_ROOT ${HOME}/.pyenv
+ENV PATH "${PYENV_ROOT}/shims:${PYENV_ROOT}/bin:${PATH}"
+RUN pyenv install ${PYTHON_VERSION} && pyenv global ${PYTHON_VERSION}
+
+# Install poetry
+RUN pip install "poetry==$POETRY_VERSION"
+RUN poetry config virtualenvs.create false
+
+
+# -----------------------------------------------------------------------
+# Installing CVXPY and GLPK support
+# https://www.cvxpy.org/install/#install-with-cvxopt-and-glpk-support
+# -----------------------------------------------------------------------
+
+WORKDIR ${HOME}/GLPK
+RUN wget http://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz 
+RUN tar -xzf glpk-5.0.tar.gz
+WORKDIR ${HOME}/GLPK/glpk-5.0
+RUN ./configure
+RUN make install
+WORKDIR $HOME
+
+
+# BUILD_GLPK: set this variable to 1 to enable support for the linear programming solver GLPK.
+ENV CVXOPT_BUILD_GLPK 1
+# GLPK_LIB_DIR: the directory containing libglpk. https://cvxopt.org/install/#customizing-the-setup-script
+ENV CVXOPT_GLPK_LIB_DIR "/usr/local/lib"
+# GLPK_INC_DIR: the directory containing glpk.h. https://cvxopt.org/install/#customizing-the-setup-script
+ENV CVXOPT_GLPK_INC_DIR "/usr/local/include" 
+
+
+# Install CVXOPT dependencies
+RUN wget http://faculty.cse.tamu.edu/davis/SuiteSparse/SuiteSparse-4.5.3.tar.gz && tar -xf SuiteSparse-4.5.3.tar.gz
+ENV CVXOPT_SUITESPARSE_SRC_DIR ${HOME}/SuiteSparse
+
+
+# -----------------------------------------------------------------------
+# Install Python dependencies
+# -----------------------------------------------------------------------
+COPY pyproject.toml ${HOME}/
+RUN poetry install --without dev

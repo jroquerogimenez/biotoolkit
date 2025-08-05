@@ -1,0 +1,10 @@
+{
+    "input": ",",
+    "outdir": "./results",
+    "fasta": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/GCF_000001635.27_GRCm39_genomic.fna",
+    "gtf": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/mm39_genomic.gtf",
+    "gff": "/home/ubuntu/mnt/jaimemain/Reference/mm39/GCF_000001635.27/genomic.gff",
+    "star_index": "/home/ubuntu/mnt/jaimemain/Reference/mm39/STAR_index_files/",
+    "star_ignore_sjdbgtf": true,
+    "save_unaligned": true
+}
